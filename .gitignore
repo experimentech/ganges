@@ -1,0 +1,42 @@
+# VS Code files
+*.code-workspace
+.vscode/
+.vs/
+
+# Executable
+ganges
+ganges.exe
+/ganges
+/ganges.exe
+
+# Plan 9/9front specific
+*.o
+*.8
+*.5
+*.6
+*.a
+*.acid
+*.out
+
+# Backup files
+*~
+*.bak
+
+# Temporary files
+*.tmp
+*.temp
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Exclude wallpaper
+wallpaper
+/wallpaper
+
+# Exclude images
+ganges.jpg
+*.jpg
+*.jpeg
+*.png
+*.gif
