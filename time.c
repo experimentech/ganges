@@ -96,7 +96,7 @@ void
 timerinit(void)
 {
 	ctimer = chancreate(sizeof(Timer*), 100);
-	proccreate(timerproc, nil, STACK);
+	proccreate(timerproc, nil, cfg_stack);
 }
 
 /*

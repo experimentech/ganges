@@ -24,6 +24,7 @@ enum
 	Qglobal = Qcons,	/* anything >= must have non nil window */
 };
 
+extern int cfg_stack;
 #define	STACK	8192
 #define	MAXSNARF	100*1024
 
@@ -59,6 +60,14 @@ enum
 /* Configuration */
 extern int cfg_selborder;
 extern int cfg_unselborder;
+extern int cfg_scrollwid;
+extern int cfg_scrollgap;
+extern int cfg_maxsnarf;
+extern int cfg_big;
+extern int cfg_clicktime;
+extern int cfg_clickdist;
+extern int cfg_maxtab;
+extern char *cfg_font;
 
 /* Configurable colors */
 extern ulong cfg_background;
@@ -77,6 +86,9 @@ extern ulong cfg_size;
 
 /* Wallpaper */
 extern char *wallpaper_path;
+
+/* Scrollbar position */
+extern int scrollbar_right;
 
 #define	QID(w,q)	((w<<8)|(q))
 #define	WIN(q)	((((ulong)(q).path)>>8) & 0xFFFFFF)

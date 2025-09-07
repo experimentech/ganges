@@ -355,13 +355,22 @@ wresize(Window *w, Image *i)
 	w->mc.image = i;
 	r = insetrect(i->r, Selborder+1);
 	w->scrollr = r;
-	w->scrollr.max.x = r.min.x+Scrollwid;
+	
+	if(scrollbar_right) {
+		/* Scrollbar on the right */
+		w->scrollr.min.x = r.max.x-cfg_scrollwid;
+		r.max.x -= (cfg_scrollwid+cfg_scrollgap);
+	} else {
+		/* Scrollbar on the left (default) */
+		w->scrollr.max.x = r.min.x+cfg_scrollwid;
+		r.min.x += cfg_scrollwid+cfg_scrollgap;
+	}
+	
 	w->lastsr = ZR;
-	r.min.x += Scrollwid+Scrollgap;
 	frclear(w, FALSE);
 	frinit(w, r, w->font, w->i, cols);
 	wsetcols(w, w == input);
-	w->maxtab = maxtab*stringwidth(w->font, "0");
+	w->maxtab = cfg_maxtab*stringwidth(w->font, "0");
 	if(!w->mouseopen || !w->winnameread){
 		r = insetrect(w->i->r, Selborder);
 		draw(w->i, r, cols[BACK], nil, w->entire.min);
@@ -513,7 +522,7 @@ namecomplete(Window *w)
 	job->dir = cleanname(dir);
 	job->win = w;
 	incref(w);
-	proccreate(completeproc, job, STACK);
+	proccreate(completeproc, job, cfg_stack);
 }
 
 static void
@@ -1168,9 +1177,9 @@ wselect(Window *w)
 	clickpt = w->mc.xy;
 	selectq = w->org+frcharofpt(w, w->mc.xy);
 	clickcount++;
-	if(w->mc.msec-clickmsec >= 500 || clickwin != w || clickcount > 3 || dx > 3 || dy > 3)
+	if(w->mc.msec-clickmsec >= cfg_clicktime || clickwin != w || clickcount > 3 || dx > cfg_clickdist || dy > cfg_clickdist)
 		clickcount = 0;
-	if(clickwin == w && clickcount >= 1 && w->mc.msec-clickmsec < 500){
+	if(clickwin == w && clickcount >= 1 && w->mc.msec-clickmsec < cfg_clicktime){
 		mode = (clickcount > 2) ? 2 : clickcount;
 		wstretchsel(w, selectq, &q0, &q1, mode);
 		wsetselect(w, q0, q1);
@@ -1210,7 +1219,7 @@ wselect(Window *w)
 	}
 	if(q0 == q1){
 		mode = (clickcount > 2) ? 2 : clickcount;
-		if(q0==w->q0 && clickwin==w && w->mc.msec-clickmsec<500)
+		if(q0==w->q0 && clickwin==w && w->mc.msec-clickmsec<cfg_clicktime)
 			wstretchsel(w, selectq, &q0, &q1, mode);
 		else
 			clickwin = w;
@@ -1235,7 +1244,7 @@ wselect(Window *w)
 		wscrdraw(w);
 		while(w->mc.buttons == b)
 			readmouse(&w->mc);
-		if(w->mc.msec-clickmsec >= 500)
+		if(w->mc.msec-clickmsec >= cfg_clicktime)
 			clickwin = nil;
 	}
 }
@@ -1278,11 +1287,20 @@ wmk(Image *i, Mousectl *mc, Channel *ck, Channel *cctl, int scrolling)
 	w->complete = chancreate(sizeof(Completion*), 0);
 	w->gone = chancreate(sizeof(char*), 0);
 	w->scrollr = r;
-	w->scrollr.max.x = r.min.x+Scrollwid;
+	
+	if(scrollbar_right) {
+		/* Scrollbar on the right */
+		w->scrollr.min.x = r.max.x-cfg_scrollwid;
+		r.max.x -= (cfg_scrollwid+cfg_scrollgap);
+	} else {
+		/* Scrollbar on the left (default) */
+		w->scrollr.max.x = r.min.x+cfg_scrollwid;
+		r.min.x += cfg_scrollwid+cfg_scrollgap;
+	}
+	
 	w->lastsr = ZR;
-	r.min.x += Scrollwid+Scrollgap;
 	frinit(w, r, font, i, cols);
-	w->maxtab = maxtab*stringwidth(font, "0");
+	w->maxtab = cfg_maxtab*stringwidth(font, "0");
 	w->topped = ++topped;
 	w->id = ++id;
 	w->notefd = -1;

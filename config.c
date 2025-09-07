@@ -43,8 +43,22 @@ ulong cfg_size;
 /* Wallpaper path */
 char *wallpaper_path = nil;
 
+/* Scrollbar position */
+int scrollbar_right = 0;  /* 0 = left (default), 1 = right */
+
+/* UI configuration */
 int cfg_selborder = Selborder;
 int cfg_unselborder = Unselborder;
+int cfg_scrollwid = Scrollwid;
+int cfg_scrollgap = Scrollgap;
+int cfg_maxsnarf = MAXSNARF;
+int cfg_big = BIG;
+int cfg_clicktime = 500;  /* milliseconds */
+int cfg_clickdist = 3;    /* pixels */
+int cfg_maxtab = 4;
+int cfg_stack = STACK;   /* Thread/process stack size */
+char *cfg_font = nil;     /* nil = use default font */
+
 int borderwidth = Border;    /* Use Border from dat.h as default */
 
 /* Parse a hex color value */
@@ -124,6 +138,33 @@ parseconfigline(char *line)
 		cfg_unselborder = strtol(val, nil, 0);
 	else if(strcmp(line, "borderwidth") == 0)
 		borderwidth = strtol(val, nil, 0);
+	else if(strcmp(line, "scrollwid") == 0)
+		cfg_scrollwid = strtol(val, nil, 0);
+	else if(strcmp(line, "scrollgap") == 0)
+		cfg_scrollgap = strtol(val, nil, 0);
+	else if(strcmp(line, "maxsnarf") == 0)
+		cfg_maxsnarf = strtol(val, nil, 0);
+	else if(strcmp(line, "windowsizemult") == 0)
+		cfg_big = strtol(val, nil, 0);
+	else if(strcmp(line, "clicktime") == 0)
+		cfg_clicktime = strtol(val, nil, 0);
+	else if(strcmp(line, "clickdist") == 0)
+		cfg_clickdist = strtol(val, nil, 0);
+	else if(strcmp(line, "tabwidth") == 0)
+		cfg_maxtab = strtol(val, nil, 0);
+	else if(strcmp(line, "stacksize") == 0)
+		cfg_stack = strtol(val, nil, 0);
+	else if(strcmp(line, "font") == 0) {
+		if(cfg_font != nil)
+			free(cfg_font);
+		cfg_font = strdup(val);
+	}
+	else if(strcmp(line, "scrollbar") == 0) {
+		if(strcmp(val, "right") == 0 || strcmp(val, "1") == 0)
+			scrollbar_right = 1;
+		else
+			scrollbar_right = 0;
+	}
 	else if(strcmp(line, "wallpaper") == 0) {
 		if(wallpaper_path != nil)
 			free(wallpaper_path);
@@ -148,6 +189,24 @@ configinit(void)
 	cfg_palehold = default_palehold;
 	cfg_paletext = default_paletext;
 	cfg_size = default_size;
+	scrollbar_right = 0;  /* Default to left side scrollbar */
+	
+	/* Reset UI configuration to defaults */
+	cfg_selborder = Selborder;
+	cfg_unselborder = Unselborder;
+	cfg_scrollwid = Scrollwid;
+	cfg_scrollgap = Scrollgap;
+	cfg_maxsnarf = MAXSNARF;
+	cfg_big = BIG;
+	cfg_clicktime = 500;
+	cfg_clickdist = 3;
+	cfg_maxtab = 4;
+	cfg_stack = STACK;
+	
+	if(cfg_font != nil) {
+		free(cfg_font);
+		cfg_font = nil;
+	}
 }
 
 /* Load a config file */

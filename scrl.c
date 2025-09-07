@@ -19,7 +19,7 @@ scrtemps(void)
 	int h;
 
 	if(scrtmp == nil){
-		h = BIG*Dy(screen->r);
+		h = cfg_big*Dy(screen->r);
 		scrtmp = allocimage(display, Rect(0, 0, 32, h), screen->chan, 0, DNofill);
 	}
 	return scrtmp;

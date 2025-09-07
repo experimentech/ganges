@@ -177,13 +177,17 @@ threadmain(int argc, char *argv[])
 		startdir = estrdup(".");
 	else
 		startdir = estrdup(buf);
-	if(fontname == nil)
+	
+	/* Use font from config file if available, otherwise from command line or environment */
+	if(fontname == nil && cfg_font != nil)
+		fontname = estrdup(cfg_font);
+	else if(fontname == nil)
 		fontname = getenv("font");
 	s = getenv("tabstop");
 	if(s != nil)
 		maxtab = strtol(s, nil, 0);
 	if(maxtab == 0)
-		maxtab = 4;
+		maxtab = cfg_maxtab;
 	free(s);
 
 	if(fontname){
@@ -218,7 +222,7 @@ threadmain(int argc, char *argv[])
 		error("can't find keyboard");
 	opentap = chancreate(sizeof(Channel*), 0);
 	closetap = chancreate(sizeof(Channel*), 0);
-	threadcreate(keyboardtap, nil, STACK);
+	threadcreate(keyboardtap, nil, cfg_stack);
 
 	wscreen = allocscreen(screen, background, 0);
 	if(wscreen == nil)
@@ -227,8 +231,8 @@ threadmain(int argc, char *argv[])
 	flushimage(display, 1);
 
 	timerinit();
-	threadcreate(mousethread, nil, STACK);
-	threadcreate(winclosethread, nil, STACK);
+	threadcreate(mousethread, nil, cfg_stack);
+	threadcreate(winclosethread, nil, cfg_stack);
 	filsys = filsysinit(xfidinit());
 
 	if(filsys == nil)
@@ -236,7 +240,7 @@ threadmain(int argc, char *argv[])
 	else{
 		errorshouldabort = 1;	/* suicide if there's trouble after this */
 		if(initstr)
-			proccreate(initcmd, initstr, STACK);
+			proccreate(initcmd, initstr, cfg_stack);
 		if(kbdin){
 			kbdargv[2] = kbdin;
 			r = screen->r;
@@ -291,7 +295,7 @@ getsnarf(void)
 	i = 0;
 	seek(snarffd, 0, 0);
 	for(;;){
-		if(i > MAXSNARF)
+		if(i > cfg_maxsnarf)
 			break;
 		if((s = realloc(sn, i+1024+1)) == nil)
 			break;
@@ -1262,7 +1266,7 @@ new(Image *i, int hideit, int scrollit, int pid, char *dir, char *cmd, char **ar
 		hidden[nhidden++] = w;
 		w->screenr = ZR;
 	}
-	threadcreate(winctl, w, STACK);
+	threadcreate(winctl, w, cfg_stack);
 	if(!hideit)
 		wcurrent(w);
 	if(pid == 0){
@@ -1275,7 +1279,7 @@ new(Image *i, int hideit, int scrollit, int pid, char *dir, char *cmd, char **ar
 		else
 			arg[3] = argv;
 		arg[4] = dir;
-		proccreate(winshell, arg, STACK);
+		proccreate(winshell, arg, cfg_stack);
 		pid = recvul(cpid);
 		free(arg);
 	}
@@ -1361,7 +1365,7 @@ initkbd(void)
 	char *e;
 
 	c = chancreate(sizeof(char*), 16);
-	procrfork(kbdproc, c, STACK, RFCFDG);
+	procrfork(kbdproc, c, cfg_stack, RFCFDG);
 	if(e = recvp(c)){
 		chanfree(c);
 		c = nil;

@@ -91,9 +91,9 @@ goodrect(Rectangle r)
 	if(badrect(r) || !eqrect(canonrect(r), r))
 		return 0;
 	/* reasonable sizes only please */
-	if(Dx(r) > BIG*Dx(screen->r))
+	if(Dx(r) > cfg_big*Dx(screen->r))
 		return 0;
-	if(Dy(r) > BIG*Dy(screen->r))
+	if(Dy(r) > cfg_big*Dy(screen->r))
 		return 0;
 	/*
 	 * the height has to be big enough to fit one line of text.

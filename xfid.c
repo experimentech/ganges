@@ -90,7 +90,7 @@ xfidinit(void)
 {
 	cxfidalloc = chancreate(sizeof(Xfid*), 0);
 	cxfidfree = chancreate(sizeof(Xfid*), 0);
-	threadcreate(xfidallocthread, nil, STACK);
+	threadcreate(xfidallocthread, nil, cfg_stack);
 	return cxfidalloc;
 }
 
@@ -548,7 +548,7 @@ xfidwrite(Xfid *x)
 		if(cnt == 0)
 			break;
 		/* always append only */
-		if(ntsnarf > MAXSNARF){	/* avoid thrashing when people cut huge text */
+		if(ntsnarf > cfg_maxsnarf){	/* avoid thrashing when people cut huge text */
 			filsysrespond(x->fs, x, &fc, Elong);
 			return;
 		}
